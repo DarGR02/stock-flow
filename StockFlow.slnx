@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <File Path="src\SingleFileApp1.cs" />
+    <Project Path="src/StockFlow.Application/StockFlow.Application.csproj" />
+    <Project Path="src/StockFlow.Domain/StockFlow.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StockFlow.Application.Tests/StockFlow.Application.Tests.csproj" />
+    <Project Path="tests/StockFlow.Domain.Tests/StockFlow.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
