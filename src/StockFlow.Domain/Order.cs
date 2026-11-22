@@ -60,6 +60,16 @@ public class Order
         Status = OrderStatus.Cancelled;
     }
     
+    public void MarkShipped()
+    {
+        if (Status != OrderStatus.Confirmed)
+            throw new InvalidOperationException(
+                "Solo se pueden enviar pedidos confirmados.");
+
+        Status = OrderStatus.Shipped;
+    }
+
+    
     public Money GetTotal()
     {
         if (_lines.Count == 0)
