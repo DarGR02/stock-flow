@@ -10,24 +10,24 @@ public class OrderTest
         var productId = Guid.NewGuid();
         var price = new Money(80m, "USD");
 
-        order.AddLine(productId, price, 2);
+        order.AddLine(productId, price, new Quantity(2));
 
         var originalLine = order.Lines[0];
 
         // Act
-        order.AddLine(productId, price, 3);
+        order.AddLine(productId, price, new Quantity(3));
 
         // Assert
         var updatedLine = Assert.Single(order.Lines);
 
-        Assert.Equal(5, updatedLine.Quantity);
+        Assert.Equal(new Quantity(5), updatedLine.Quantity);
         Assert.Equal(400m, order.GetTotal().Amount);
 
         // La instancia original no fue modificada.
-        Assert.Equal(2, originalLine.Quantity);
+        Assert.Equal(new Quantity(2), originalLine.Quantity);
         Assert.NotSame(originalLine, updatedLine);
     }
-    
+
     [Fact]
     public void AddLine_WhenSameProductHasDifferentPrice_Throws()
     {
@@ -35,50 +35,35 @@ public class OrderTest
         var order = new Order();
         var productId = Guid.NewGuid();
 
-        order.AddLine(
-            productId,
-            new Money(80m, "USD"),
-            2
-        );
+        order.AddLine(productId, new Money(80m, "USD"), new Quantity(2));
 
         // Act
-        var action = () => order.AddLine(
-            productId,
-            new Money(100m, "USD"),
-            3
-        );
+        var action = () => order.AddLine(productId, new Money(100m, "USD"), new Quantity(3));
 
         // Assert
         Assert.Throws<InvalidOperationException>(action);
 
         var line = Assert.Single(order.Lines);
 
-        Assert.Equal(2, line.Quantity);
+        Assert.Equal(new Quantity(2), line.Quantity);
         Assert.Equal(80m, line.UnitPrice.Amount);
     }
-    
+
     [Fact]
     public void Confirm_WithLines_ChangesStatusToConfirmed()
     {
         // Arrange
         var order = new Order();
 
-        order.AddLine(
-            Guid.NewGuid(),
-            new Money(80m, "USD"),
-            2
-        );
+        order.AddLine(Guid.NewGuid(), new Money(80m, "USD"), new Quantity(2));
 
         // Act
         order.Confirm();
 
         // Assert
-        Assert.Equal(
-            OrderStatus.Confirmed,
-            order.Status
-        );
+        Assert.Equal(OrderStatus.Confirmed, order.Status);
     }
-    
+
     [Fact]
     public void Confirm_WhenOrderIsEmpty_ThrowsException()
     {
@@ -91,56 +76,37 @@ public class OrderTest
         // Assert
         Assert.Throws<InvalidOperationException>(action);
 
-        Assert.Equal(
-            OrderStatus.Draft,
-            order.Status
-        );
+        Assert.Equal(OrderStatus.Draft, order.Status);
     }
-    
+
     [Fact]
     public void AddLine_WhenOrderIsConfirmed_ThrowsException()
     {
         // Arrange
         var order = new Order();
 
-        order.AddLine(
-            Guid.NewGuid(),
-            new Money(80m, "USD"),
-            1
-        );
+        order.AddLine(Guid.NewGuid(), new Money(80m, "USD"), new Quantity(1));
 
         order.Confirm();
 
         // Act
-        var action = () => order.AddLine(
-            Guid.NewGuid(),
-            new Money(50m, "USD"),
-            2
-        );
+        var action = () => order.AddLine(Guid.NewGuid(), new Money(50m, "USD"), new Quantity(2));
 
         // Assert
         Assert.Throws<InvalidOperationException>(action);
 
         Assert.Single(order.Lines);
 
-        Assert.Equal(
-            OrderStatus.Confirmed,
-            order.Status
-        );
+        Assert.Equal(OrderStatus.Confirmed, order.Status);
     }
-    
-    
+
     [Fact]
     public void Confirm_WhenAlreadyConfirmed_ThrowsException()
     {
         // Arrange
         var order = new Order();
 
-        order.AddLine(
-            Guid.NewGuid(),
-            new Money(80m, "USD"),
-            2
-        );
+        order.AddLine(Guid.NewGuid(), new Money(80m, "USD"), new Quantity(2));
 
         order.Confirm();
 
@@ -150,13 +116,8 @@ public class OrderTest
         // Assert
         Assert.Throws<InvalidOperationException>(action);
 
-        Assert.Equal(
-            OrderStatus.Confirmed,
-            order.Status
-        );
+        Assert.Equal(OrderStatus.Confirmed, order.Status);
 
         Assert.Equal(160m, order.GetTotal().Amount);
     }
-
-    
 }
