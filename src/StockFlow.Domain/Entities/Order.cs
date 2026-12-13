@@ -34,7 +34,7 @@ public class Order
             throw new InvalidOperationException("El producto ya existe con un precio diferente.");
         }
 
-        var newQuantity = quantity.Add(newLine.Quantity);
+        var newQuantity = existingLine.Quantity.Add(newLine.Quantity);
         var updatedLine = new OrderLine(productId, existingLine.UnitPrice, newQuantity);
 
         _lines[index] = updatedLine;
@@ -93,4 +93,3 @@ public class Order
             );
     }
 }
-

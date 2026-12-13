@@ -3,6 +3,7 @@ namespace StockFlow.Domain;
 public sealed record Quantity
 {
     public int value { get; }
+    public static Quantity Zero { get; } = new Quantity(0);
 
     public Quantity(int quantity)
     {
