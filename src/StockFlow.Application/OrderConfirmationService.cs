@@ -1,83 +1,69 @@
-﻿
-using StockFlow.Domain;
+﻿using StockFlow.Domain;
 
 namespace StockFlow.Application;
 
 public sealed class OrderConfirmationService
 {
-
-public void Confirm(
-    Order order,
-    IReadOnlyCollection<Inventory> inventories)
-{
-    ArgumentNullException.ThrowIfNull(order);
-    ArgumentNullException.ThrowIfNull(inventories);
-
-    if (order.Status != OrderStatus.Draft)
-        throw new InvalidOperationException(
-            "El pedido debe estar en Draft.");
-    
-    _ = order.GetTotal();
-
-    var inventoryByProduct = new Dictionary<Guid, Inventory>();
-
-    foreach (var inventory in inventories)
+    public void Confirm(Order order, IReadOnlyCollection<Inventory> inventories)
     {
-        ArgumentNullException.ThrowIfNull(inventory);
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(inventories);
 
-        if (!inventoryByProduct.TryAdd(
-            inventory.ProductId, inventory))
-        {
-            throw new InvalidOperationException(
-                "Existen inventarios duplicados.");
-        }
-    }
+        if (order.Status != OrderStatus.Draft)
+            throw new InvalidOperationException("El pedido debe estar en Draft.");
 
-    var requirements =
-        new List<(Inventory Inventory, int Quantity)>();
-    
-    foreach (var line in order.Lines)
-    {
-        if (!inventoryByProduct.TryGetValue(
-            line.ProductId, out var inventory))
+        _ = order.GetTotal();
+
+        var inventoryByProduct = new Dictionary<Guid, Inventory>();
+
+        foreach (var inventory in inventories)
         {
-            throw new InvalidOperationException(
-                "No existe inventario para el producto.");
+            ArgumentNullException.ThrowIfNull(inventory);
+
+            if (!inventoryByProduct.TryAdd(inventory.ProductId, inventory))
+            {
+                throw new InvalidOperationException("Existen inventarios duplicados.");
+            }
         }
 
-        if (inventory.GetReservedQuantity(order.Id) > 0)
-            throw new InvalidOperationException(
-                "El pedido ya tiene una reserva.");
+        var requirements = new List<(Inventory Inventory, int Quantity)>();
 
-        if (inventory.AvailableQuantity < line.Quantity)
-            throw new InvalidOperationException(
-                "Existencias insuficientes.");
-
-        requirements.Add((inventory, line.Quantity));
-    }
-
-    var reservedInventories = new List<Inventory>();
-
-    try
-    {
-        foreach (var (inventory, quantity) in requirements)
+        foreach (var line in order.Lines)
         {
-            inventory.Reserve(order.Id, quantity);
-            reservedInventories.Add(inventory);
+            if (!inventoryByProduct.TryGetValue(line.ProductId, out var inventory))
+            {
+                throw new InvalidOperationException("No existe inventario para el producto.");
+            }
+
+            if (inventory.GetReservedQuantity(order.Id) > 0)
+                throw new InvalidOperationException("El pedido ya tiene una reserva.");
+
+            if (inventory.AvailableQuantity < line.Quantity.value)
+                throw new InvalidOperationException("Existencias insuficientes.");
+
+            requirements.Add((inventory, line.Quantity.value));
         }
 
-        order.Confirm();
-    }
-    catch
-    {
-        // Compensación de las reservas creadas
-        // durante esta operación.
-        foreach (var inventory in reservedInventories)
-            inventory.Release(order.Id);
+        var reservedInventories = new List<Inventory>();
 
-        throw;
+        try
+        {
+            foreach (var (inventory, quantity) in requirements)
+            {
+                inventory.Reserve(order.Id, quantity);
+                reservedInventories.Add(inventory);
+            }
+
+            order.Confirm();
+        }
+        catch
+        {
+            // Compensación de las reservas creadas
+            // durante esta operación.
+            foreach (var inventory in reservedInventories)
+                inventory.Release(order.Id);
+
+            throw;
+        }
     }
 }
-
-}
-
