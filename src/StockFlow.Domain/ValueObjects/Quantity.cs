@@ -2,29 +2,29 @@ namespace StockFlow.Domain;
 
 public sealed record Quantity
 {
-    public int value { get; }
+    public int Value { get; }
     public static Quantity Zero { get; } = new Quantity(0);
 
     public Quantity(int quantity)
     {
         ValidateNonNegativeQuantity(quantity);
 
-        value = quantity;
+        Value = quantity;
     }
 
     public Quantity Add(Quantity other)
     {
         ArgumentNullException.ThrowIfNull(other);
 
-        return new Quantity(checked(value + other.value));
+        return new Quantity(checked(Value + other.Value));
     }
 
     public Quantity Subtract(Quantity other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        ValidateSufficientQty(other.value);
+        ValidateSufficientQty(other.Value);
 
-        return new Quantity(value - other.value);
+        return new Quantity(Value - other.Value);
     }
 
     private static void ValidateNonNegativeQuantity(int quantity)
@@ -38,7 +38,7 @@ public sealed record Quantity
 
     private void ValidateSufficientQty(int quantity)
     {
-        if (value < quantity)
+        if (Value < quantity)
         {
             throw new InvalidOperationException(
                 "No podemos restar una cantidad mayor que el importe original."

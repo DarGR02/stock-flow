@@ -26,7 +26,7 @@ public sealed class OrderConfirmationService
             }
         }
 
-        var requirements = new List<(Inventory Inventory, int Quantity)>();
+        var requirements = new List<(Inventory Inventory, Quantity Quantity)>();
 
         foreach (var line in order.Lines)
         {
@@ -35,13 +35,13 @@ public sealed class OrderConfirmationService
                 throw new InvalidOperationException("No existe inventario para el producto.");
             }
 
-            if (inventory.GetReservedQuantity(order.Id) > 0)
+            if (inventory.GetReservedQuantity(order.Id).Value > Quantity.Zero.Value)
                 throw new InvalidOperationException("El pedido ya tiene una reserva.");
 
-            if (inventory.AvailableQuantity < line.Quantity.value)
+            if (inventory.AvailableQuantity.Value < line.Quantity.Value)
                 throw new InvalidOperationException("Existencias insuficientes.");
 
-            requirements.Add((inventory, line.Quantity.value));
+            requirements.Add((inventory, line.Quantity));
         }
 
         var reservedInventories = new List<Inventory>();

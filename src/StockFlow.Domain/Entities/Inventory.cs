@@ -8,13 +8,15 @@ public class Inventory
     public Quantity Quantity { get; private set; }
 
     public Quantity ReservedQuantity =>
-        new Quantity(_reservations.Values.Sum(quantity => quantity.value));
+        new Quantity(_reservations.Values.Sum(quantity => quantity.Value));
     public Quantity AvailableQuantity => Quantity.Subtract(ReservedQuantity);
 
     public Inventory(Guid productId, Quantity quantity)
     {
         if (productId == Guid.Empty)
             throw new ArgumentException("El producto debe tener un ID válido.", nameof(productId));
+
+        ArgumentNullException.ThrowIfNull(quantity);
 
         ProductId = productId;
         Quantity = quantity;
@@ -26,7 +28,7 @@ public class Inventory
         if (_reservations.ContainsKey(orderId))
             throw new InvalidOperationException("El pedido ya tiene una reserva.");
 
-        if (quantity.value > AvailableQuantity.value)
+        if (quantity.Value > AvailableQuantity.Value)
             throw new InvalidOperationException("No hay suficientes existencias disponibles.");
 
         _reservations.Add(orderId, quantity);
@@ -49,12 +51,14 @@ public class Inventory
 
     public void AddStock(Quantity quantity)
     {
+        ValidatePositiveQuantity(quantity);
+
         Quantity = Quantity.Add(quantity);
     }
 
     public void RemoveStock(Quantity quantity)
     {
-        if (quantity.value > AvailableQuantity.value)
+        if (quantity.Value > AvailableQuantity.Value)
             throw new InvalidOperationException("No se pueden retirar unidades reservadas.");
 
         Quantity = Quantity.Subtract(quantity);
@@ -78,5 +82,16 @@ public class Inventory
     {
         if (orderId == Guid.Empty)
             throw new ArgumentException("El pedido debe tener un ID válido.", nameof(orderId));
+    }
+
+    private static void ValidatePositiveQuantity(Quantity quantity)
+    {
+        ArgumentNullException.ThrowIfNull(quantity);
+
+        if (quantity == Quantity.Zero)
+            throw new ArgumentOutOfRangeException(
+                nameof(quantity),
+                "La cantidad debe ser positiva."
+            );
     }
 }

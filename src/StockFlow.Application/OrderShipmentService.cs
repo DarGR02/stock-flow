@@ -33,7 +33,7 @@ public sealed class OrderShipmentService
                 throw new InvalidOperationException("No existe inventario para el producto.");
             }
 
-            if (inventory.GetReservedQuantity(order.Id) != line.Quantity.value)
+            if (inventory.GetReservedQuantity(order.Id) != line.Quantity)
             {
                 throw new InvalidOperationException("La reserva no coincide con el pedido.");
             }
@@ -49,4 +49,3 @@ public sealed class OrderShipmentService
         order.MarkShipped();
     }
 }
-
